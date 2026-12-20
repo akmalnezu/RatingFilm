@@ -7,16 +7,19 @@ from mysql.connector import pooling
 
 # Helper mandiri untuk membaca file .env tanpa perlu dependensi pihak ketiga
 def load_env_file():
-    env_path = Path(__file__).resolve().parent / ".env"
-    if env_path.exists():
-        with open(env_path, "r", encoding="utf-8") as f:
-            for line in f:
-                line = line.strip()
-                if line and not line.startswith("#") and "=" in line:
-                    key, val = line.split("=", 1)
-                    key = key.strip()
-                    val = val.strip().strip("'\"")
-                    os.environ[key] = val
+    base_dir = Path(__file__).resolve().parent
+    # Cek backend/.env terlebih dahulu, lalu fallback ke root .env
+    for env_path in (base_dir / ".env", base_dir.parent / ".env"):
+        if env_path.exists():
+            with open(env_path, "r", encoding="utf-8") as f:
+                for line in f:
+                    line = line.strip()
+                    if line and not line.startswith("#") and "=" in line:
+                        key, val = line.split("=", 1)
+                        key = key.strip()
+                        val = val.strip().strip("'\"")
+                        os.environ[key] = val
+            break
 
 load_env_file()
 
