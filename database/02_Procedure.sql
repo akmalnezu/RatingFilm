@@ -456,7 +456,8 @@ begin
 end$$
 
 -- -----------------------------------------------------------------------------
--- #12: HapusAKunAdmin — Memanggil Function CekAdminAda()
+-- #12: HapusAKunAdmin — Memanggil Function CekAdminAda() & CekAdminPunyaFilm()
+-- Menolak penghapusan jika admin masih mengelola film agar tidak melanggar FK.
 -- -----------------------------------------------------------------------------
 drop procedure if exists HapusAKunAdmin$$
 
@@ -476,6 +477,10 @@ begin
     if CekAdminAda(p_admin_id) = 0 then
         rollback;
         signal sqlstate '45000' set message_text = 'Gagal: Akun admin tidak ditemukan!';
+    -- Panggil Function CekAdminPunyaFilm
+    elseif CekAdminPunyaFilm(p_admin_id) > 0 then
+        rollback;
+        signal sqlstate '45000' set message_text = 'Gagal: Admin tidak bisa dihapus karena masih mengelola film!';
     else
         delete from admin where id = p_admin_id;
         commit;
@@ -529,7 +534,7 @@ begin
         signal sqlstate '45000' set message_text = 'Gagal: Film tidak ditemukan!';
     end if;
 
-    select id into v_genre_id from genre where nama_genre = p_nama_genre;
+    select max(id) into v_genre_id from genre where nama_genre = p_nama_genre;
 
     if v_genre_id is null then
         insert into genre (nama_genre) values (p_nama_genre);

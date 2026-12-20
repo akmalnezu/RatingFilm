@@ -6,13 +6,15 @@
 
 DELIMITER $$
 
--- Function 1: Menghitung total jumlah film di watchlist milik seorang user
+-- Function 1: Menghitung total jumlah film aktif di watchlist milik seorang user
 drop function if exists TotalWatchlist$$
 create function TotalWatchlist(id_user int) returns int reads sql data
 begin
 	declare jumlah int;
-	select count(*) into jumlah from watchlist
-	where user_id = id_user;
+	select count(*) into jumlah
+	from watchlist w
+	join film f on w.film_id = f.id
+	where w.user_id = id_user and f.deleted_at is null;
 	return jumlah;
 end$$
 
@@ -51,10 +53,9 @@ drop function if exists ValidasiLoginUser$$
 create function ValidasiLoginUser(p_akun varchar(100), p_password varchar(100)) returns int reads sql data
 begin
     declare v_user_id int default 0;
-    select id into v_user_id from user
-    where (email = p_akun or username = p_akun) and password = p_password
-    limit 1;
-    return ifnull(v_user_id, 0);
+    select ifnull(max(id), 0) into v_user_id from user
+    where (email = p_akun or username = p_akun) and password = p_password;
+    return v_user_id;
 end$$
 
 -- Function 6: Memvalidasi login admin dan mengembalikan ID admin jika cocok (0 jika gagal)
@@ -62,10 +63,9 @@ drop function if exists ValidasiLoginAdmin$$
 create function ValidasiLoginAdmin(p_username varchar(50), p_password varchar(100)) returns int reads sql data
 begin
     declare v_admin_id int default 0;
-    select id into v_admin_id from admin
-    where username = p_username and password = p_password
-    limit 1;
-    return ifnull(v_admin_id, 0);
+    select ifnull(max(id), 0) into v_admin_id from admin
+    where username = p_username and password = p_password;
+    return v_admin_id;
 end$$
 
 -- Function 7: Mengecek apakah judul film aktif sudah ada di database (dipakai di TambahFilm)
@@ -125,6 +125,16 @@ begin
     declare jumlah int;
     select count(*) into jumlah from admin
     where id = p_admin_id;
+    return jumlah;
+end$$
+
+-- Function 11b: Mengecek apakah admin masih memiliki/mengelola film (dipakai di HapusAKunAdmin)
+drop function if exists CekAdminPunyaFilm$$
+create function CekAdminPunyaFilm(p_admin_id int) returns int reads sql data
+begin
+    declare jumlah int;
+    select count(*) into jumlah from film
+    where admin_id = p_admin_id;
     return jumlah;
 end$$
 

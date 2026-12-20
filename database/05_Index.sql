@@ -16,6 +16,7 @@ create index idx_film_judul on film(judul);
 create index idx_film_sutradara on film(sutradara);
 create index idx_film_tahun_rilis on film(tahun_rilis);
 create index idx_film_rating on film(rating);
+create index idx_film_deleted_at on film(deleted_at);
 
 -- Index pada tabel rating untuk mempercepat pengecekan rating per user & perhitungan rata-rata film
 create index idx_rating_user_film on rating(user_id, film_id);
