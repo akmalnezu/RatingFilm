@@ -31,7 +31,7 @@ class FilmCreateRequest(BaseModel):
     sutradara: str = Field(..., max_length=100, example="Christopher Nolan")
     pemeran: str = Field(..., max_length=100, example="Leonardo DiCaprio")
     tahun_rilis: int = Field(..., example=2010)
-    sinopsis: str = Field(..., max_length=100, example="A thief who steals corporate secrets through dream-sharing.")
+    sinopsis: str = Field(..., max_length=500, example="A thief who steals corporate secrets through dream-sharing.")
 
 # Format body JSON untuk ubah data film oleh admin (PUT /api/films/{film_id})
 class FilmUpdateRequest(BaseModel):
@@ -39,7 +39,7 @@ class FilmUpdateRequest(BaseModel):
     sutradara: str = Field(..., max_length=100, example="Christopher Nolan")
     pemeran: str = Field(..., max_length=100, example="Leonardo DiCaprio, Joseph Gordon-Levitt")
     tahun_rilis: int = Field(..., example=2010)
-    sinopsis: str = Field(..., max_length=100, example="Dom Cobb is a skilled thief who enters dreams.")
+    sinopsis: str = Field(..., max_length=500, example="Dom Cobb is a skilled thief who enters dreams.")
 
 # Format body JSON untuk menambahkan genre ke suatu film (POST /api/films/{film_id}/genres)
 class FilmGenreRequest(BaseModel):

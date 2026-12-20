@@ -13,10 +13,28 @@ from schemas import FilmCreateRequest, FilmUpdateRequest, FilmGenreRequest
 from handlers.response import message
 
 # Handler daftar film:
+# - Jika query ?q=... diisi     -> CALL CariFilm(q) (cari by judul/sutradara/pemeran/genre)
 # - Jika query ?genre=... diisi -> CALL FilterFilmByGenre(genre)
-# - Jika tanpa parameter -> CALL GetAllFilms()
-def get_films(genre: Optional[str] = Query(None, description="Filter genre via Stored Procedure FilterFilmByGenre")):
+# - Jika tanpa parameter        -> CALL GetAllFilms()
+def get_films(
+    q: Optional[str] = Query(None, description="Cari film berdasarkan judul, sutradara, pemeran, atau genre (CALL CariFilm)"),
+    genre: Optional[str] = Query(None, description="Filter genre via Stored Procedure FilterFilmByGenre"),
+):
     with get_db_cursor() as cursor:
+        if q:
+            cursor.callproc("CariFilm", [q])
+            films = []
+            for result in cursor.stored_results():
+                films = result.fetchall()
+                break
+            return {
+                "success": True,
+                "source": "Procedure CariFilm",
+                "search": {"q": q},
+                "total": len(films),
+                "data": films,
+            }
+
         if genre:
             cursor.callproc("FilterFilmByGenre", [genre])
             films = []

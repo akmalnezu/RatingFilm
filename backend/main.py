@@ -53,7 +53,7 @@ app.add_api_route("/api/auth/admin/login", handlers.login_admin, methods=["POST"
 #    - GET              : Public (CALL GetAllFilms / FilterFilmByGenre / GetPopularFilms / GetFilmDetail)
 #    - POST/PUT/DELETE  : KHUSUS ADMIN (User biasa otomatis ditolak 403 Forbidden)
 # ==============================================================================
-app.add_api_route("/api/films", handlers.get_films, methods=["GET"], tags=["Films (Public)"], summary="Daftar Film / Filter Genre (CALL GetAllFilms / FilterFilmByGenre)")
+app.add_api_route("/api/films", handlers.get_films, methods=["GET"], tags=["Films (Public)"], summary="Daftar Film / Cari Film (?q=) / Filter Genre (?genre=)")
 app.add_api_route("/api/films/popular", handlers.get_popular_films, methods=["GET"], tags=["Films (Public)"], summary="10 Film Terpopuler (CALL GetPopularFilms)")
 app.add_api_route("/api/films/summary-ratings", handlers.get_films_with_average_rating, methods=["GET"], tags=["Films (Public)"], summary="Ringkasan Rating Film (CALL GetFilmSummaryRatings)")
 app.add_api_route("/api/films/{film_id}", handlers.get_film_detail, methods=["GET"], tags=["Films (Public)"], summary="Detail Film & Ulasan (CALL GetFilmDetail)")

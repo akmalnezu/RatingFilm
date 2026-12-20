@@ -131,7 +131,7 @@ create procedure TambahFilm(
     in p_sutradara varchar(100),
     in p_pemeran varchar(100),
     in p_tahun_rilis int,
-    in p_sinopsis varchar(100)
+    in p_sinopsis varchar(500)
 )
 begin
     declare cek_duplikat int;
@@ -299,7 +299,7 @@ create procedure UbahFilm(
     in p_sutradara varchar(100),
     in p_pemeran varchar(100),
     in p_tahun_rilis int,
-    in p_sinopsis varchar(100)
+    in p_sinopsis varchar(500)
 )
 begin
     declare exit handler for sqlexception
@@ -569,6 +569,22 @@ drop procedure if exists HealthCheck$$
 create procedure HealthCheck()
 begin
     select 1 + 1 as health;
+end$$
+
+-- #24: CariFilm — Mencari film berdasarkan kata kunci (judul, sutradara, pemeran, atau genre)
+-- Memanggil View FilmLengkapDenganGenre tanpa SELECT *
+drop procedure if exists CariFilm$$
+create procedure CariFilm(
+    in p_keyword varchar(100)
+)
+begin
+    select film_id, judul, genre, sutradara, pemeran, tahun_rilis, sinopsis, average_rating
+    from FilmLengkapDenganGenre
+    where judul like concat('%', p_keyword, '%')
+       or sutradara like concat('%', p_keyword, '%')
+       or pemeran like concat('%', p_keyword, '%')
+       or genre like concat('%', p_keyword, '%')
+    order by average_rating desc;
 end$$
 
 DELIMITER ;

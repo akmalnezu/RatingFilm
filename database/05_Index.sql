@@ -2,15 +2,17 @@
 -- 05_Index.sql
 -- Membuat Index pada kolom-kolom yang sering dipakai di WHERE, JOIN, dan ORDER BY
 -- untuk mempercepat performa pencarian dan pembacaan data.
+-- Catatan: Kolom dengan constraint UNIQUE (seperti genre.nama_genre) otomatis
+-- memiliki index bawaan di MySQL sehingga tidak perlu dibuat ulang.
 -- =============================================================================
 
--- Index pada tabel user untuk mempercepat login & cek duplikat username/email
+-- Index pada tabel user & admin untuk mempercepat login & cek duplikat
 create index idx_user_username on user(username);
 create index idx_user_email on user(email);
+create index idx_admin_username on admin(username);
 
--- Index pada tabel film & genre untuk mempercepat pencarian, filter, dan pengurutan rating
+-- Index pada tabel film untuk mempercepat pencarian, filter, dan pengurutan rating
 create index idx_film_judul on film(judul);
-create index idx_genre_nama on genre(nama_genre);
 create index idx_film_sutradara on film(sutradara);
 create index idx_film_tahun_rilis on film(tahun_rilis);
 create index idx_film_rating on film(rating);
