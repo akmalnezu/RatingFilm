@@ -38,11 +38,18 @@ def get_pool():
     global _pool
     if _pool is None:
         load_env_file()
+        db_user = os.getenv("DB_USER")
+        db_name = os.getenv("DB_NAME")
+        if not db_user or not db_name:
+            raise HTTPException(
+                status_code=500,
+                detail="DB_USER dan DB_NAME wajib diatur di file .env!",
+            )
         db_config = {
             "host": os.getenv("DB_HOST", "localhost"),
-            "user": os.getenv("DB_USER", "user_film"),
-            "password": os.getenv("DB_PASSWORD", "password123"),
-            "database": os.getenv("DB_NAME", "ratingfilm"),
+            "user": db_user,
+            "password": os.getenv("DB_PASSWORD", ""),
+            "database": db_name,
             "port": int(os.getenv("DB_PORT", "3306")),
             "pool_name": "ratingfilm_pool",
             "pool_size": 10,

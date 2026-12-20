@@ -18,8 +18,11 @@ from database import load_env_file
 # Pastikan konfigurasi .env sudah dimuat
 load_env_file()
 
-# Secret key untuk menandatangani JWT (dibaca dari .env, atau fallback default untuk lokal)
-JWT_SECRET = os.getenv("JWT_SECRET", "mbd-ratingfilm-super-secret-key-minimal-32-chars")
+# Secret key wajib dibaca dari file .env (tanpa hardcoded fallback di kode)
+JWT_SECRET = os.getenv("JWT_SECRET")
+if not JWT_SECRET or len(JWT_SECRET) < 32:
+    raise RuntimeError("JWT_SECRET wajib diatur di file .env dengan panjang minimal 32 karakter!")
+
 JWT_EXPIRE_SECONDS = int(os.getenv("JWT_EXPIRE_SECONDS", "86400"))  # Default 24 jam
 
 # Skema keamanan Bearer Token agar tombol "Authorize" muncul otomatis di Swagger UI (/docs)
