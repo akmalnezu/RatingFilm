@@ -37,6 +37,7 @@ create table film (
 	rating decimal(3,1) default 0.0,
 	create_at datetime default CURRENT_TIMESTAMP(),
 	update_at datetime default CURRENT_TIMESTAMP() on update CURRENT_TIMESTAMP(),
+	deleted_at datetime default null,
 	foreign key (admin_id) references admin(id)
 );
 

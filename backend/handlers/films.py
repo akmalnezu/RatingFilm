@@ -7,7 +7,7 @@
 
 from typing import Optional
 from fastapi import Depends, HTTPException, Query, status
-from auth import require_admin
+from security import require_admin
 from database import get_db_cursor
 from schemas import FilmCreateRequest, FilmUpdateRequest, FilmGenreRequest
 from handlers.response import message
@@ -138,15 +138,51 @@ def update_film(film_id: int, req: FilmUpdateRequest, current_admin: dict = Depe
             source="Procedure UbahFilm",
         )
 
-# Handler hapus film oleh Admin via CALL HapusFilm(...)
-# Child rows (rating, review, watchlist) dihapus otomatis oleh 3 Trigger terpisah
+# Handler soft delete film oleh Admin via CALL HapusFilm(...)
+# Menandai deleted_at = CURRENT_TIMESTAMP() tanpa menghapus fisik data
 def delete_film(film_id: int, current_admin: dict = Depends(require_admin)):
     with get_db_cursor() as cursor:
         cursor.callproc("HapusFilm", [film_id])
         return message(
             status.HTTP_200_OK,
-            "Film berhasil dihapus via procedure HapusFilm (child dibersihkan oleh Trigger)!",
+            f"Film ID {film_id} berhasil di-soft delete via procedure HapusFilm (bisa dipulihkan lewat Restore)!",
             source="Procedure HapusFilm",
+        )
+
+# Handler memulihkan film yang sudah di-soft delete oleh Admin via CALL RestoreFilm(...)
+def restore_film(film_id: int, current_admin: dict = Depends(require_admin)):
+    with get_db_cursor() as cursor:
+        cursor.callproc("RestoreFilm", [film_id])
+        return message(
+            status.HTTP_200_OK,
+            f"Film ID {film_id} berhasil dipulihkan via procedure RestoreFilm!",
+            source="Procedure RestoreFilm",
+        )
+
+# Handler melihat daftar film yang sudah di-soft delete (Trash) oleh Admin via CALL GetDeletedFilms()
+def get_deleted_films(current_admin: dict = Depends(require_admin)):
+    with get_db_cursor() as cursor:
+        cursor.callproc("GetDeletedFilms")
+        rows = []
+        for result in cursor.stored_results():
+            rows = result.fetchall()
+            break
+        return {
+            "success": True,
+            "source": "Procedure GetDeletedFilms",
+            "total": len(rows),
+            "data": rows,
+        }
+
+# Handler hapus permanen (Hard Delete) film oleh Admin via CALL HapusFilmPermanen(...)
+# Memicu 3 Trigger 1-per-child untuk membersihkan rating, review, dan watchlist
+def delete_film_permanent(film_id: int, current_admin: dict = Depends(require_admin)):
+    with get_db_cursor() as cursor:
+        cursor.callproc("HapusFilmPermanen", [film_id])
+        return message(
+            status.HTTP_200_OK,
+            f"Film ID {film_id} berhasil dihapus permanen (Hard Delete) via procedure HapusFilmPermanen!",
+            source="Procedure HapusFilmPermanen",
         )
 
 # Handler tambah genre ke film tertentu oleh Admin via CALL TambahGenreKeFilm(...)

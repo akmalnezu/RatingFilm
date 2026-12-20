@@ -14,6 +14,9 @@ from handlers.films import (
     create_film,
     update_film,
     delete_film,
+    restore_film,
+    get_deleted_films,
+    delete_film_permanent,
     add_genre_to_film,
 )
 from handlers.reviews import get_reviews, submit_review, delete_review
@@ -38,6 +41,9 @@ __all__ = [
     "create_film",
     "update_film",
     "delete_film",
+    "restore_film",
+    "get_deleted_films",
+    "delete_film_permanent",
     "add_genre_to_film",
     "get_reviews",
     "submit_review",

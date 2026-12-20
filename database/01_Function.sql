@@ -68,23 +68,33 @@ begin
     return ifnull(v_admin_id, 0);
 end$$
 
--- Function 7: Mengecek apakah judul film sudah ada di database (dipakai di TambahFilm)
+-- Function 7: Mengecek apakah judul film aktif sudah ada di database (dipakai di TambahFilm)
 drop function if exists CekJudulFilm$$
 create function CekJudulFilm(p_judul varchar(100)) returns int reads sql data
 begin
     declare jumlah int;
     select count(*) into jumlah from film
-    where judul = p_judul;
+    where judul = p_judul and deleted_at is null;
     return jumlah;
 end$$
 
--- Function 8: Mengecek apakah film dengan ID tertentu ada (dipakai di UbahFilm, HapusFilm, TambahGenreKeFilm)
+-- Function 8: Mengecek apakah film aktif dengan ID tertentu ada (dipakai di UbahFilm, HapusFilm, TambahGenreKeFilm)
 drop function if exists CekFilmAda$$
 create function CekFilmAda(p_film_id int) returns int reads sql data
 begin
     declare jumlah int;
     select count(*) into jumlah from film
-    where id = p_film_id;
+    where id = p_film_id and deleted_at is null;
+    return jumlah;
+end$$
+
+-- Function 8b: Mengecek apakah film dengan ID tertentu berada di status soft delete (dipakai di RestoreFilm)
+drop function if exists CekFilmTerhapus$$
+create function CekFilmTerhapus(p_film_id int) returns int reads sql data
+begin
+    declare jumlah int;
+    select count(*) into jumlah from film
+    where id = p_film_id and deleted_at is not null;
     return jumlah;
 end$$
 

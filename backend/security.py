@@ -1,5 +1,5 @@
 # ==============================================================================
-# auth.py
+# security.py
 # Mengatur pembuatan & verifikasi token JWT (HMAC-SHA256) serta pembatasan
 # hak akses berbasis Role (RBAC: 'user' vs 'admin').
 # Setara dengan src/auth.rs pada struktur referensi esport_api.

@@ -327,8 +327,9 @@ begin
 end$$
 
 -- -----------------------------------------------------------------------------
--- #10: HapusFilm — Memanggil Function CekFilmAda()
--- Child rows (rating, review, watchlist) dihapus otomatis oleh 3 Trigger terpisah.
+-- #10: HapusFilm (SOFT DELETE) — Memanggil Function CekFilmAda()
+-- Menandai film sebagai terhapus (deleted_at = CURRENT_TIMESTAMP()) tanpa
+-- menghilangkan data fisik, sehingga bisa dipulihkan kembali via RestoreFilm.
 -- -----------------------------------------------------------------------------
 drop procedure if exists HapusFilm$$
 
@@ -346,6 +347,78 @@ begin
 
     -- Panggil Function CekFilmAda
     if CekFilmAda(p_film_id) = 0 then
+        rollback;
+        signal sqlstate '45000' set message_text = 'Gagal: Film tidak ditemukan atau sudah dihapus!';
+    else
+        update film
+        set deleted_at = CURRENT_TIMESTAMP()
+        where id = p_film_id;
+        commit;
+    end if;
+end$$
+
+-- -----------------------------------------------------------------------------
+-- #10b: RestoreFilm — Memulihkan film yang di-soft delete (Khusus Admin)
+-- Memanggil Function CekFilmTerhapus()
+-- -----------------------------------------------------------------------------
+drop procedure if exists RestoreFilm$$
+
+create procedure RestoreFilm(
+    in p_film_id int
+)
+begin
+    declare exit handler for sqlexception
+    begin
+        rollback;
+        resignal;
+    end;
+
+    start transaction;
+
+    if CekFilmTerhapus(p_film_id) = 0 then
+        rollback;
+        signal sqlstate '45000' set message_text = 'Gagal: Film tidak ditemukan di daftar terhapus!';
+    else
+        update film
+        set deleted_at = null
+        where id = p_film_id;
+        commit;
+    end if;
+end$$
+
+-- -----------------------------------------------------------------------------
+-- #10c: GetDeletedFilms — Menampilkan daftar film terhapus (ViewFilmTerhapus)
+-- -----------------------------------------------------------------------------
+drop procedure if exists GetDeletedFilms$$
+
+create procedure GetDeletedFilms()
+begin
+    select film_id, judul, sutradara, pemeran, tahun_rilis, sinopsis, average_rating, deleted_at
+    from ViewFilmTerhapus
+    order by deleted_at desc;
+end$$
+
+-- -----------------------------------------------------------------------------
+-- #10d: HapusFilmPermanen (HARD DELETE) — Hapus fisik permanen (Khusus Admin)
+-- Child rows (rating, review, watchlist) dihapus otomatis oleh 3 Trigger terpisah.
+-- -----------------------------------------------------------------------------
+drop procedure if exists HapusFilmPermanen$$
+
+create procedure HapusFilmPermanen(
+    in p_film_id int
+)
+begin
+    declare cek_ada int;
+    declare exit handler for sqlexception
+    begin
+        rollback;
+        resignal;
+    end;
+
+    start transaction;
+    set cek_ada = CekFilmAda(p_film_id) + CekFilmTerhapus(p_film_id);
+
+    if cek_ada = 0 then
         rollback;
         signal sqlstate '45000' set message_text = 'Gagal: Film tidak ditemukan!';
     else

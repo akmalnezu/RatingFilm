@@ -56,11 +56,14 @@ app.add_api_route("/api/auth/admin/login", handlers.login_admin, methods=["POST"
 app.add_api_route("/api/films", handlers.get_films, methods=["GET"], tags=["Films (Public)"], summary="Daftar Film / Cari Film (?q=) / Filter Genre (?genre=)")
 app.add_api_route("/api/films/popular", handlers.get_popular_films, methods=["GET"], tags=["Films (Public)"], summary="10 Film Terpopuler (CALL GetPopularFilms)")
 app.add_api_route("/api/films/summary-ratings", handlers.get_films_with_average_rating, methods=["GET"], tags=["Films (Public)"], summary="Ringkasan Rating Film (CALL GetFilmSummaryRatings)")
+app.add_api_route("/api/films/deleted", handlers.get_deleted_films, methods=["GET"], tags=["Films (Admin Only)"], summary="[ADMIN] Daftar Film Terhapus / Soft Delete (CALL GetDeletedFilms)")
 app.add_api_route("/api/films/{film_id}", handlers.get_film_detail, methods=["GET"], tags=["Films (Public)"], summary="Detail Film & Ulasan (CALL GetFilmDetail)")
 
 app.add_api_route("/api/films", handlers.create_film, methods=["POST"], status_code=status.HTTP_201_CREATED, tags=["Films (Admin Only)"], summary="[ADMIN] Tambah Film Baru (CALL TambahFilm)")
 app.add_api_route("/api/films/{film_id}", handlers.update_film, methods=["PUT"], tags=["Films (Admin Only)"], summary="[ADMIN] Ubah Data Film (CALL UbahFilm)")
-app.add_api_route("/api/films/{film_id}", handlers.delete_film, methods=["DELETE"], tags=["Films (Admin Only)"], summary="[ADMIN] Hapus Film (CALL HapusFilm)")
+app.add_api_route("/api/films/{film_id}", handlers.delete_film, methods=["DELETE"], tags=["Films (Admin Only)"], summary="[ADMIN] Soft Delete Film (CALL HapusFilm)")
+app.add_api_route("/api/films/{film_id}/restore", handlers.restore_film, methods=["PUT"], tags=["Films (Admin Only)"], summary="[ADMIN] Restore Film Terhapus (CALL RestoreFilm)")
+app.add_api_route("/api/films/{film_id}/permanent", handlers.delete_film_permanent, methods=["DELETE"], tags=["Films (Admin Only)"], summary="[ADMIN] Hard Delete Film Permanen (CALL HapusFilmPermanen)")
 app.add_api_route("/api/films/{film_id}/genres", handlers.add_genre_to_film, methods=["POST"], tags=["Films (Admin Only)"], summary="[ADMIN] Tambah Genre ke Film (CALL TambahGenreKeFilm)")
 
 

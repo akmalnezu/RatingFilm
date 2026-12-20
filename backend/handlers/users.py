@@ -5,7 +5,7 @@
 # ==============================================================================
 
 from fastapi import Depends, HTTPException, status
-from auth import require_admin, require_user
+from security import require_admin, require_user
 from database import get_db_cursor
 from handlers.response import message
 

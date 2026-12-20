@@ -5,7 +5,7 @@
 # ==============================================================================
 
 from fastapi import Depends, Query, status
-from auth import require_user
+from security import require_user
 from database import get_db_cursor
 from schemas import WatchlistRequest
 from handlers.response import message

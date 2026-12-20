@@ -5,7 +5,7 @@
 # ==============================================================================
 
 from fastapi import status
-from auth import create_access_token
+from security import create_access_token
 from database import get_db_cursor
 from schemas import UserRegisterRequest, UserLoginRequest, AdminLoginRequest
 from handlers.response import message
