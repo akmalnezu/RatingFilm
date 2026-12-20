@@ -1,3 +1,9 @@
+# ==============================================================================
+# database.py
+# Mengelola koneksi ke database MySQL (Connection Pool), pembacaan file .env,
+# serta penanganan error otomatis dari Stored Procedure (SQLSTATE '45000').
+# ==============================================================================
+
 import os
 from pathlib import Path
 from contextlib import contextmanager
@@ -5,10 +11,10 @@ from fastapi import HTTPException
 import mysql.connector
 from mysql.connector import pooling
 
-# Helper mandiri untuk membaca file .env tanpa perlu dependensi pihak ketiga
+# Membaca file .env secara mandiri (tanpa library python-dotenv) lalu menyimpannya ke os.environ.
+# Akan mengecek backend/.env terlebih dahulu, jika tidak ada akan mengambil .env di folder root.
 def load_env_file():
     base_dir = Path(__file__).resolve().parent
-    # Cek backend/.env terlebih dahulu, lalu fallback ke root .env
     for env_path in (base_dir / ".env", base_dir.parent / ".env"):
         if env_path.exists():
             with open(env_path, "r", encoding="utf-8") as f:
@@ -21,11 +27,13 @@ def load_env_file():
                         os.environ[key] = val
             break
 
+# Muat konfigurasi .env saat file ini pertama kali di-import
 load_env_file()
 
-# Lazy initialization connection pool
+# Variabel global untuk menyimpan Connection Pool (dibuat hanya sekali / lazy initialization)
 _pool = None
 
+# Membuat atau mengembalikan Connection Pool MySQL (maksimal 10 koneksi siap pakai)
 def get_pool():
     global _pool
     if _pool is None:
@@ -49,12 +57,11 @@ def get_pool():
             )
     return _pool
 
+# Context manager untuk dipakai dengan blok 'with get_db_cursor() as cursor:'.
+# Otomatis membuka koneksi, mengembalikan hasil dalam bentuk dict/JSON, menangkap error MySQL,
+# dan selalu menutup cursor & mengembalikan koneksi ke pool setelah selesai.
 @contextmanager
 def get_db_cursor():
-    """
-    Context manager untuk koneksi dan cursor database.
-    Otomatis menangkap MySQL SIGNAL SQLSTATE '45000' dari Stored Procedure.
-    """
     pool = get_pool()
     conn = None
     cursor = None
@@ -63,12 +70,13 @@ def get_db_cursor():
         cursor = conn.cursor(dictionary=True)
         yield cursor
     except mysql.connector.Error as err:
-        # SQLSTATE 45000 adalah sinyal validasi dari Stored Procedure
+        # SQLSTATE '45000' berasal dari SIGNAL validasi pada Stored Procedure (ubah jadi HTTP 400)
         if getattr(err, "sqlstate", None) == "45000":
             raise HTTPException(status_code=400, detail=err.msg)
-        # Duplicate entry
+        # Error 1062 menandakan data duplikat pada kolom UNIQUE/PRIMARY KEY (ubah jadi HTTP 409)
         if getattr(err, "errno", None) == 1062:
             raise HTTPException(status_code=409, detail=f"Data duplikat terdeteksi: {err.msg}")
+        # Error MySQL lainnya (misalnya akses ditolak / syntax error) diubah jadi HTTP 500
         raise HTTPException(status_code=500, detail=f"Database error: {err.msg}")
     finally:
         if cursor:

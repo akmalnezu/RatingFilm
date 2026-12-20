@@ -1,17 +1,17 @@
-#1. View untuk menampilkan film beserta rating rata-rata
+-- =============================================================================
+-- 04_View.sql
+-- Berisi seluruh View (tabel virtual) untuk mempermudah pembacaan data oleh
+-- Stored Procedure tanpa mengekspos kolom sensitif (seperti password).
+-- =============================================================================
 
+-- View 1: Menampilkan daftar film beserta rating rata-ratanya
 drop view if exists FilmWithAverageRating;
-
 create view FilmWithAverageRating as
 select f.id, f.judul, f.sutradara, f.pemeran, f.tahun_rilis, f.sinopsis, f.rating as average_rating
 from film f;
-select * from FilmWithAverageRating;
-select * from FilmWithAverageRating WHERE judul = 'Spider-Man: No Way Home';
 
-#2. View untuk menampilkan detail review beserta rating yang diberikan oleh user
-
+-- View 2: Menampilkan detail ulasan/review lengkap dengan nama user, judul film, dan nilai rating
 drop view if exists ViewDetailReview;
-
 create view ViewDetailReview as
 select 
     f.id as film_id,
@@ -26,13 +26,8 @@ join user u on rv.user_id = u.id
 join film f on rv.film_id = f.id
 left join rating r on rv.user_id = r.user_id and rv.film_id = r.film_id;
 
-select * from ViewDetailReview;
-select * from ViewDetailReview WHERE judul_film = 'Spider-Man: No Way Home';
-
-#3. View untuk menampilkan aktivitas user, termasuk jumlah rating yang diberikan, jumlah review yang ditulis, dan jumlah film di watchlist
-
+-- View 3: Menampilkan ringkasan aktivitas tiap user (memakai Function TotalWatchlist)
 drop view if exists AktivitasUser;
-
 create view AktivitasUser as
 select
     u.id as user_id,
@@ -43,13 +38,8 @@ select
     TotalWatchlist(u.id) as total_film_di_watchlist
 from user u;
 
-select * from AktivitasUser;
-select * from AktivitasUser where nama_user = 'Ariel';
-
-#4. View untuk menampilkan daftar watchlist user, termasuk judul film dan tanggal ditambahkan ke watchlist
-
+-- View 4: Menampilkan daftar film yang ada di watchlist user beserta tanggal ditambahkannya
 drop view if exists DaftarWatchlistUser;
-
 create view DaftarWatchlistUser as
 select
     u.id as user_id,
@@ -61,13 +51,8 @@ from watchlist w
 join user u on w.user_id = u.id
 join film f on w.film_id = f.id;
 
-select * from DaftarWatchlistUser;
-select * from DaftarWatchlistUser where nama_user = 'Ariel';
-
-#5. View untuk menampilkan film populer berdasarkan rating rata-rata dan jumlah pemberi rating
-
+-- View 5: Menampilkan statistik popularitas film (memakai Function AverageRating)
 drop view if exists ViewFilmPopuler;
-
 create view ViewFilmPopuler as
 select 
     f.id as film_id,
@@ -78,12 +63,8 @@ select
     (select count(*) from review where film_id = f.id) as jumlah_review
 from film f;
 
-select * from ViewFilmPopuler order by rating_rata_rata desc, jumlah_pemberi_rating desc limit 10;
-
-#6. View untuk menampilkan film lengkap beserta genre yang terkait
-
+-- View 6: Menampilkan detail film lengkap beserta daftar genre (GROUP_CONCAT)
 drop view if exists FilmLengkapDenganGenre;
-
 create view FilmLengkapDenganGenre as
 select
     f.id as film_id,
@@ -99,5 +80,14 @@ left join film_genre fg on f.id = fg.film_id
 left join genre g on fg.genre_id = g.id
 group by f.id, f.judul, f.sutradara, f.pemeran, f.tahun_rilis, f.sinopsis, f.rating;
 
-SELECT * FROM FilmLengkapDenganGenre;
-SELECT * FROM FilmLengkapDenganGenre WHERE judul = 'Spider-Man: No Way Home';
+-- View 7: Profil publik user tanpa kolom password (dipakai oleh Procedure LoginUser)
+drop view if exists ViewUserProfil;
+create view ViewUserProfil as
+select id, username, email, create_at, update_at
+from user;
+
+-- View 8: Profil publik admin tanpa kolom password (dipakai oleh Procedure LoginAdmin)
+drop view if exists ViewAdminProfil;
+create view ViewAdminProfil as
+select id, username, create_at
+from admin;
