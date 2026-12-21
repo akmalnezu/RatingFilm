@@ -400,7 +400,8 @@ end$$
 
 -- -----------------------------------------------------------------------------
 -- #10d: HapusFilmPermanen (HARD DELETE) — Hapus fisik permanen (Khusus Admin)
--- Child rows (rating, review, watchlist) dihapus otomatis oleh 3 Trigger terpisah.
+-- Menghapus child (watchlist, review, rating) secara eksplisit dalam 1 transaksi
+-- sebelum menghapus parent 'film' (tanpa Trigger hapus child).
 -- -----------------------------------------------------------------------------
 drop procedure if exists HapusFilmPermanen$$
 
@@ -422,6 +423,9 @@ begin
         rollback;
         signal sqlstate '45000' set message_text = 'Gagal: Film tidak ditemukan!';
     else
+        delete from watchlist where film_id = p_film_id;
+        delete from review where film_id = p_film_id;
+        delete from rating where film_id = p_film_id;
         delete from film where id = p_film_id;
         commit;
     end if;
@@ -429,7 +433,8 @@ end$$
 
 -- -----------------------------------------------------------------------------
 -- #11: HapusAkun — Memanggil Function CekUserAda()
--- Child rows (rating, review, watchlist) dihapus otomatis oleh 3 Trigger terpisah.
+-- Menghapus child (watchlist, review, rating) secara eksplisit dalam 1 transaksi
+-- sebelum menghapus parent 'user' (tanpa Trigger hapus child).
 -- -----------------------------------------------------------------------------
 drop procedure if exists HapusAkun$$
 
@@ -450,6 +455,9 @@ begin
         rollback;
         signal sqlstate '45000' set message_text = 'Gagal: Akun user tidak ditemukan!';
     else
+        delete from watchlist where user_id = p_user_id;
+        delete from review where user_id = p_user_id;
+        delete from rating where user_id = p_user_id;
         delete from user where id = p_user_id;
         commit;
     end if;

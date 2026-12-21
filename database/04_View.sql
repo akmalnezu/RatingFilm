@@ -1,3 +1,4 @@
+-- Active: 1797797931172@@127.0.0.1@3306@ratingfilm
 -- =============================================================================
 -- 04_View.sql
 -- Berisi seluruh View (tabel virtual) untuk mempermudah pembacaan data oleh

@@ -175,7 +175,7 @@ def get_deleted_films(current_admin: dict = Depends(require_admin)):
         }
 
 # Handler hapus permanen (Hard Delete) film oleh Admin via CALL HapusFilmPermanen(...)
-# Memicu 3 Trigger 1-per-child untuk membersihkan rating, review, dan watchlist
+# Child rows (watchlist, review, rating) dihapus eksplisit di dalam transaksi Stored Procedure
 def delete_film_permanent(film_id: int, current_admin: dict = Depends(require_admin)):
     with get_db_cursor() as cursor:
         cursor.callproc("HapusFilmPermanen", [film_id])

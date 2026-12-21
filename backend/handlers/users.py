@@ -43,14 +43,14 @@ def get_my_activity(current_user: dict = Depends(require_user)):
         }
 
 # Handler menghapus akun user yang sedang login via CALL HapusAkun(user_id)
-# Child rows (rating, review, watchlist) dihapus otomatis oleh 3 Trigger terpisah
+# Child rows (watchlist, review, rating) dihapus eksplisit di dalam transaksi Stored Procedure
 def delete_my_account(current_user: dict = Depends(require_user)):
     user_id = current_user["sub"]
     with get_db_cursor() as cursor:
         cursor.callproc("HapusAkun", [user_id])
         return message(
             status.HTTP_200_OK,
-            f"Akun user ID {user_id} berhasil dihapus via procedure HapusAkun (child dibersihkan oleh Trigger)!",
+            f"Akun user ID {user_id} berhasil dihapus via procedure HapusAkun!",
             source="Procedure HapusAkun",
         )
 
